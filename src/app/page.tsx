@@ -117,9 +117,7 @@ export default function DeploymentFormPage() {
       }
       setStatus({
         type: "ok",
-        msg: `Saved Agreement ${data.officeFileNo} to database.${
-          data.sheetsSynced ? " Synced to Google Sheets." : " (Google Sheets sync pending env config.)"
-        }`,
+        msg: `Agreement ${data.officeFileNo} submitted successfully. You can now print or save a PDF copy.`,
       });
       setOfficeFileNo(makeFileNo());
     } catch (err) {
@@ -655,7 +653,7 @@ export default function DeploymentFormPage() {
               disabled={submitting}
               className="px-7 py-3 rounded-xl bg-nursio text-white font-bold text-sm shadow hover:bg-nursio-dark disabled:opacity-50"
             >
-              {submitting ? "Saving to Database & Google Sheets..." : "Submit Agreement & Sync"}
+              {submitting ? "Submitting Agreement..." : "Submit Agreement"}
             </button>
           </div>
         </form>

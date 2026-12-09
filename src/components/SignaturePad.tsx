@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useImperativeHandle, useRef, forwardRef } from "react";
+import React, { useEffect, useImperativeHandle, useRef, useState, forwardRef } from "react";
 
 export interface SignaturePadHandle {
   clear: () => void;
@@ -23,6 +23,7 @@ export const SignaturePad = forwardRef<SignaturePadHandle, Props>(function Signa
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawingRef = useRef(false);
   const hasInkRef = useRef(false);
+  const [printSnapshot, setPrintSnapshot] = useState<string>("");
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -40,6 +41,15 @@ export const SignaturePad = forwardRef<SignaturePadHandle, Props>(function Signa
     ctx.strokeStyle = "#0f172a";
   }, []);
 
+  function syncSnapshot() {
+    const canvas = canvasRef.current;
+    if (canvas && hasInkRef.current) {
+      setPrintSnapshot(canvas.toDataURL("image/png"));
+    } else {
+      setPrintSnapshot("");
+    }
+  }
+
   useImperativeHandle(ref, () => ({
     clear() {
       const canvas = canvasRef.current;
@@ -47,6 +57,7 @@ export const SignaturePad = forwardRef<SignaturePadHandle, Props>(function Signa
       const ctx = canvas.getContext("2d");
       if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
       hasInkRef.current = false;
+      setPrintSnapshot("");
     },
     isEmpty() {
       return !hasInkRef.current;
@@ -67,6 +78,7 @@ export const SignaturePad = forwardRef<SignaturePadHandle, Props>(function Signa
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, rect.width, rect.height);
         hasInkRef.current = true;
+        setPrintSnapshot(url);
       };
       img.src = url;
     },
@@ -101,7 +113,9 @@ export const SignaturePad = forwardRef<SignaturePadHandle, Props>(function Signa
   }
 
   function end() {
+    if (!drawingRef.current) return;
     drawingRef.current = false;
+    syncSnapshot();
   }
 
   return (
@@ -127,6 +141,7 @@ export const SignaturePad = forwardRef<SignaturePadHandle, Props>(function Signa
               const ctx = canvas?.getContext("2d");
               if (canvas && ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
               hasInkRef.current = false;
+              setPrintSnapshot("");
             }}
             className="text-[11px] font-semibold text-rose-600 hover:underline"
           >
@@ -143,8 +158,15 @@ export const SignaturePad = forwardRef<SignaturePadHandle, Props>(function Signa
         onTouchStart={start}
         onTouchMove={move}
         onTouchEnd={end}
-        className="w-full h-28 rounded-lg border border-slate-300 bg-white touch-none cursor-crosshair"
+        className="print:hidden w-full h-28 rounded-lg border border-slate-300 bg-white touch-none cursor-crosshair"
       />
+      <div className="hidden print:flex items-center justify-center w-full h-24 rounded-lg border border-slate-300 bg-white">
+        {printSnapshot ? (
+          <img src={printSnapshot} alt={label} className="max-h-20 object-contain" />
+        ) : (
+          <span className="text-[10px] text-slate-400">Not signed</span>
+        )}
+      </div>
     </div>
   );
 });

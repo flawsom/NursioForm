@@ -51,15 +51,38 @@ export async function POST(req: NextRequest) {
     }
 
     const sheetsResult = await syncToGoogleSheets(body);
-    const saved = await insertAgreement(body, sheetsResult.synced, sheetsResult.error);
+
+    let savedId: string | null = null;
+    let savedFileNo = body.officeFileNo;
+    let savedAt = new Date().toISOString();
+    let dbSaved = false;
+
+    if (process.env.DATABASE_URL) {
+      const saved = await insertAgreement(body, sheetsResult.synced, sheetsResult.error);
+      savedId = saved.id;
+      savedFileNo = saved.office_file_no;
+      savedAt = saved.created_at;
+      dbSaved = true;
+    }
+
+    if (!dbSaved && !sheetsResult.synced) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Neither DATABASE_URL nor Google Sheets sync is configured in Vercel Environment Variables yet.",
+        },
+        { status: 500 }
+      );
+    }
 
     return NextResponse.json({
       ok: true,
-      id: saved.id,
-      officeFileNo: saved.office_file_no,
-      createdAt: saved.created_at,
+      id: savedId,
+      officeFileNo: savedFileNo,
+      createdAt: savedAt,
+      dbSaved,
       sheetsSynced: sheetsResult.synced,
-      sheetsWarning: sheetsResult.error,
     });
   } catch (err) {
     return NextResponse.json(
