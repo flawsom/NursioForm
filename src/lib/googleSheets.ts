@@ -1,3 +1,4 @@
+import { sanitizeSpreadsheetCell } from "./security";
 import { google } from "googleapis";
 import type { DeploymentSubmissionInput } from "./types";
 
@@ -113,7 +114,7 @@ export async function syncToGoogleSheets(
         await sheets.spreadsheets.values.update({
           spreadsheetId,
           range: `${tabName}!A1`,
-          valueInputOption: "USER_ENTERED",
+          valueInputOption: "RAW",
           requestBody: { values: [SHEET_HEADERS] },
         });
       }
@@ -121,8 +122,8 @@ export async function syncToGoogleSheets(
       await sheets.spreadsheets.values.append({
         spreadsheetId,
         range: `${tabName}!A:AK`,
-        valueInputOption: "USER_ENTERED",
-        requestBody: { values: [row] },
+        valueInputOption: "RAW",
+        requestBody: { values: [row.map(sanitizeSpreadsheetCell)] },
       });
 
       return { synced: true, error: null };
@@ -138,7 +139,7 @@ export async function syncToGoogleSheets(
       const resp = await fetch(webhookUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ headers: SHEET_HEADERS, row }),
+        body: JSON.stringify({ headers: SHEET_HEADERS, row: row.map(sanitizeSpreadsheetCell) }),
       });
       if (!resp.ok) {
         return { synced: false, error: `Webhook HTTP ${resp.status}` };

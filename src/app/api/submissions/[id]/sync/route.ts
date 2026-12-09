@@ -1,19 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPool, ensureSchema } from "@/lib/db";
 import { syncToGoogleSheets } from "@/lib/googleSheets";
+import { isValidUuid, verifyAdminPassword } from "@/lib/security";
 
 export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const expectedPassword = process.env.ADMIN_PASSWORD;
-  const provided = req.headers.get("x-admin-password") || "";
-  if (expectedPassword && provided !== expectedPassword) {
-    return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+  const auth = verifyAdminPassword(req.headers.get("x-admin-password"));
+  if (!auth.ok) {
+    return NextResponse.json({ ok: false, error: auth.error }, { status: auth.status });
   }
 
   try {
     const { id } = await context.params;
+    if (!isValidUuid(id)) {
+      return NextResponse.json({ ok: false, error: "Invalid agreement ID" }, { status: 400 });
+    }
     await ensureSchema();
     const db = getPool();
     const res = await db.query("SELECT * FROM deployment_agreements WHERE id = $1", [id]);
@@ -75,7 +78,7 @@ export async function POST(
     return NextResponse.json({ ok: result.synced, error: result.error });
   } catch (err) {
     return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : "Sync failed" },
+      { ok: false, error: "Sync failed" },
       { status: 500 }
     );
   }

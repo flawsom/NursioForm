@@ -1,54 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { insertAgreement, listAgreements } from "@/lib/db";
 import { syncToGoogleSheets } from "@/lib/googleSheets";
-import type { DeploymentSubmissionInput } from "@/lib/types";
+import { validateAndSanitizeSubmission, verifyAdminPassword } from "@/lib/security";
+
+const NO_STORE = { "Cache-Control": "no-store, max-age=0" };
 
 export async function POST(req: NextRequest) {
   try {
-    const body = (await req.json()) as DeploymentSubmissionInput;
-    const required: (keyof DeploymentSubmissionInput)[] = [
-      "patientFullName",
-      "patientDobAge",
-      "patientGender",
-      "primaryDiagnosis",
-      "serviceAddress",
-      "cityPinCode",
-      "clientName",
-      "relationshipToPatient",
-      "primaryContact",
-      "emergencyContactName",
-      "emergencyRelationship",
-      "emergencyContactNo",
-      "careProviderType",
-      "dutyType",
-      "startDate",
-      "modeOfPayment",
-      "sigClientName",
-      "sigClientDate",
-      "sigClientDataUrl",
-      "sigRepName",
-      "sigRepDate",
-      "sigRepDataUrl",
-      "annexDatePlace",
-      "sigAnnexClientDataUrl",
-      "sigAnnexRepDataUrl",
-    ];
-
-    for (const field of required) {
-      if (!body[field]) {
-        return NextResponse.json(
-          { ok: false, error: `Missing required field: ${field}` },
-          { status: 400 }
-        );
-      }
+    const raw = await req.json();
+    const check = validateAndSanitizeSubmission(raw);
+    if (!check.ok) {
+      return NextResponse.json({ ok: false, error: check.error }, { status: 400, headers: NO_STORE });
     }
-
-    if (!body.consentsAccepted) {
-      return NextResponse.json(
-        { ok: false, error: "All 7 Annexure I consents must be accepted." },
-        { status: 400 }
-      );
-    }
+    const body = check.data;
 
     const sheetsResult = await syncToGoogleSheets(body);
 
@@ -66,46 +30,47 @@ export async function POST(req: NextRequest) {
     }
 
     if (!dbSaved && !sheetsResult.synced) {
+      console.error("Submission failed: neither DATABASE_URL nor Google Sheets sync succeeded.", sheetsResult.error);
       return NextResponse.json(
-        {
-          ok: false,
-          error:
-            "Neither DATABASE_URL nor Google Sheets sync is configured in Vercel Environment Variables yet.",
-        },
-        { status: 500 }
+        { ok: false, error: "Server storage is not configured yet. Please contact the administrator." },
+        { status: 500, headers: NO_STORE }
       );
     }
 
-    return NextResponse.json({
-      ok: true,
-      id: savedId,
-      officeFileNo: savedFileNo,
-      createdAt: savedAt,
-      dbSaved,
-      sheetsSynced: sheetsResult.synced,
-    });
-  } catch (err) {
     return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : "Failed to save agreement" },
-      { status: 500 }
+      {
+        ok: true,
+        id: savedId,
+        officeFileNo: savedFileNo,
+        createdAt: savedAt,
+        dbSaved,
+        sheetsSynced: sheetsResult.synced,
+      },
+      { headers: NO_STORE }
+    );
+  } catch (err) {
+    console.error("POST /api/submissions error:", err);
+    return NextResponse.json(
+      { ok: false, error: "Unable to process submission. Please try again." },
+      { status: 500, headers: NO_STORE }
     );
   }
 }
 
 export async function GET(req: NextRequest) {
-  const expectedPassword = process.env.ADMIN_PASSWORD;
-  const provided = req.headers.get("x-admin-password") || "";
-  if (expectedPassword && provided !== expectedPassword) {
-    return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+  const auth = verifyAdminPassword(req.headers.get("x-admin-password"));
+  if (!auth.ok) {
+    return NextResponse.json({ ok: false, error: auth.error }, { status: auth.status, headers: NO_STORE });
   }
 
   try {
     const rows = await listAgreements(200);
-    return NextResponse.json({ ok: true, submissions: rows });
+    return NextResponse.json({ ok: true, submissions: rows }, { headers: NO_STORE });
   } catch (err) {
+    console.error("GET /api/submissions error:", err);
     return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : "Database query failed" },
-      { status: 500 }
+      { ok: false, error: "Unable to load submissions." },
+      { status: 500, headers: NO_STORE }
     );
   }
 }
