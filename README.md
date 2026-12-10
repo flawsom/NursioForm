@@ -83,7 +83,7 @@ Designed for clinical accuracy, legal auditability, and effortless operations ac
       <p>Captures patient diagnosis, guardian details, emergency contacts, provider tier, 8 clinical services, 6 ADL services, fee schedules, and all 7 mandatory binding legal consents in one cohesive flow.</p>
     </td>
     <td width="50%" valign="top">
-      <h3>✍️ High-DPI Canvas Signature Pad</h3>
+      <h3>✍️ High-DPI Canvas Signature Pad </h3>
       <p>Custom <code>SignaturePad</code> component with <code>devicePixelRatio</code> scaling, one-click signature reuse across Annexure I, PNG base64 capture (250 KB cap), and automatic print-ready snapshots.</p>
     </td>
   </tr>
