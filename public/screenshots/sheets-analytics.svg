@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#020617"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="emerald" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#065f46"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="480" rx="16" fill="url(#bg)"/>
+  <rect x="1" y="1" width="798" height="478" rx="15" fill="none" stroke="#1e293b" stroke-width="2"/>
+  <!-- Browser Chrome -->
+  <rect x="1" y="1" width="798" height="42" rx="15" fill="#0f172a"/>
+  <rect x="1" y="24" width="798" height="19" fill="#0f172a"/>
+  <line x1="1" y1="43" x2="799" y2="43" stroke="#1e293b" stroke-width="1"/>
+  <circle cx="24" cy="22" r="6" fill="#ef4444"/>
+  <circle cx="44" cy="22" r="6" fill="#f59e0b"/>
+  <circle cx="64" cy="22" r="6" fill="#10b981"/>
+  <rect x="150" y="10" width="500" height="24" rx="8" fill="#1e293b"/>
+  <text x="400" y="26" fill="#94a3b8" font-family="Inter,system-ui,sans-serif" font-size="12" text-anchor="middle">🔒 docs.google.com/spreadsheets/d/nursio-agreements</text>
+  
+  <text x="32" y="80" fill="#34d399" font-family="Inter,system-ui,sans-serif" font-size="17" font-weight="700">Google Sheets Live Operational Ledger (37 IST Columns)</text>
+  <text x="32" y="98" fill="#94a3b8" font-family="Inter,system-ui,sans-serif" font-size="11">Formula-sanitized rows appended automatically on every agreement submission</text>
+  <rect x="32" y="116" width="736" height="328" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+  <!-- Sheet Header Row -->
+  <rect x="32" y="116" width="736" height="34" rx="10" fill="#064e3b"/>
+  <text x="48" y="137" fill="#d1fae5" font-family="monospace" font-size="10" font-weight="700">A: IST TIME</text>
+  <text x="160" y="137" fill="#d1fae5" font-family="monospace" font-size="10" font-weight="700">B: FILE NO.</text>
+  <text x="275" y="137" fill="#d1fae5" font-family="monospace" font-size="10" font-weight="700">D: PATIENT</text>
+  <text x="425" y="137" fill="#d1fae5" font-family="monospace" font-size="10" font-weight="700">U: PROVIDER</text>
+  <text x="555" y="137" fill="#d1fae5" font-family="monospace" font-size="10" font-weight="700">AA: MONTHLY</text>
+  <text x="665" y="137" fill="#d1fae5" font-family="monospace" font-size="10" font-weight="700">AJ: CONSENT</text>
+
+  <text x="48" y="176" fill="#cbd5e1" font-family="monospace" font-size="10">10/12/26, 08:42</text>
+  <text x="160" y="176" fill="#38bdf8" font-family="monospace" font-size="10">NRS-2026-4821</text>
+  <text x="275" y="176" fill="#f8fafc" font-family="Inter,system-ui,sans-serif" font-size="11">Rajeshwar Mohanty</text>
+  <text x="425" y="176" fill="#e2e8f0" font-family="Inter,system-ui,sans-serif" font-size="11">GNM Nurse</text>
+  <text x="555" y="176" fill="#10b981" font-family="monospace" font-size="11">36000</text>
+  <text x="665" y="176" fill="#34d399" font-family="monospace" font-size="10">YES (7/7)</text>
+  <line x1="44" y1="192" x2="756" y2="192" stroke="#1e293b"/>
+
+  <text x="48" y="218" fill="#cbd5e1" font-family="monospace" font-size="10">10/12/26, 08:15</text>
+  <text x="160" y="218" fill="#38bdf8" font-family="monospace" font-size="10">NRS-2026-4819</text>
+  <text x="275" y="218" fill="#f8fafc" font-family="Inter,system-ui,sans-serif" font-size="11">Sujata Tripathy</text>
+  <text x="425" y="218" fill="#e2e8f0" font-family="Inter,system-ui,sans-serif" font-size="11">BSc Nurse</text>
+  <text x="555" y="218" fill="#10b981" font-family="monospace" font-size="11">54000</text>
+  <text x="665" y="218" fill="#34d399" font-family="monospace" font-size="10">YES (7/7)</text>
+  <line x1="44" y1="234" x2="756" y2="234" stroke="#1e293b"/>
+
+  <text x="48" y="260" fill="#cbd5e1" font-family="monospace" font-size="10">09/12/26, 19:50</text>
+  <text x="160" y="260" fill="#38bdf8" font-family="monospace" font-size="10">NRS-2026-4814</text>
+  <text x="275" y="260" fill="#f8fafc" font-family="Inter,system-ui,sans-serif" font-size="11">Bikram Keshari Das</text>
+  <text x="425" y="260" fill="#e2e8f0" font-family="Inter,system-ui,sans-serif" font-size="11">GDA Aide</text>
+  <text x="555" y="260" fill="#10b981" font-family="monospace" font-size="11">24000</text>
+  <text x="665" y="260" fill="#34d399" font-family="monospace" font-size="10">YES (7/7)</text>
+  <line x1="44" y1="276" x2="756" y2="276" stroke="#1e293b"/>
+
+  <text x="48" y="302" fill="#cbd5e1" font-family="monospace" font-size="10">09/12/26, 16:12</text>
+  <text x="160" y="302" fill="#38bdf8" font-family="monospace" font-size="10">NRS-2026-4808</text>
+  <text x="275" y="302" fill="#f8fafc" font-family="Inter,system-ui,sans-serif" font-size="11">Mamata Patnaik</text>
+  <text x="425" y="302" fill="#e2e8f0" font-family="Inter,system-ui,sans-serif" font-size="11">ANM Nurse</text>
+  <text x="555" y="302" fill="#10b981" font-family="monospace" font-size="11">30000</text>
+  <text x="665" y="302" fill="#34d399" font-family="monospace" font-size="10">YES (7/7)</text>
+
+  <!-- Summary Footer -->
+  <rect x="48" y="346" width="704" height="78" rx="8" fill="#1e293b"/>
+  <text x="68" y="374" fill="#10b981" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="700">✓ Sanitized with sanitizeSpreadsheetCell() &amp; valueInputOption: RAW</text>
+  <text x="68" y="400" fill="#94a3b8" font-family="Inter,system-ui,sans-serif" font-size="11">Columns A through AK automatically initialized on first submission (Tab: Agreements)</text>
+
+</svg>
